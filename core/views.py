@@ -1,5 +1,13 @@
-from django.http import HttpResponse
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
 
 
-def home(request):
-    return HttpResponse("Django app is set up and running.")
+@api_view(["GET"])
+def hello_world(request):
+    return Response(
+        {
+            "message": "Hello, World!",
+        },
+        status=status.HTTP_200_OK,
+    )

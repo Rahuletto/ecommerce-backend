@@ -8,6 +8,12 @@ from tenants.models import Tenant
 from .serializers import UserRegistrationSerializer, UserTokenObtainPairSerializer
 
 
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def hello(request):
+    return Response({"message": "Hello, World!"})
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def register(request):

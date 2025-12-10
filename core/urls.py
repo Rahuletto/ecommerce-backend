@@ -14,6 +14,7 @@ schema_view = get_schema_view(
 )
 
 urlpatterns = [
+    path("", views.hello, name="hello"),
     # Auth stuff
     path("api/auth/register/", views.register, name="register"),
     path("api/auth/login/", views.LoginView.as_view(), name="login"),

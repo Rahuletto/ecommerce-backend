@@ -21,9 +21,13 @@ class User(AbstractUser):
         ("customer", "Customer"),
     ]
 
-    tenant = models.ForeignKey(Tenant, on_delete=models.CASCADE, related_name="users")
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    tenant = models.ForeignKey(
+        Tenant, on_delete=models.CASCADE, related_name="users", null=True, blank=True
+    )
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, blank=True)
     phone = models.CharField(max_length=20, blank=True)
 
     def __str__(self):
-        return f"{self.username} ({self.role}) @ {self.tenant.store_name}"
+        if self.tenant:
+            return f"{self.username} ({self.role}) @ {self.tenant.store_name}"
+        return f"{self.username} (superuser)"

@@ -73,13 +73,13 @@ class OrderViewSet(viewsets.ModelViewSet):
                     )
 
                 quantity = item_data["quantity"]
-                if product.stock_quantity < quantity:
+                if product.stock < quantity:
                     return Response(
                         {"error": f"Insufficient stock for {product.name}"},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
 
-                product.stock_quantity -= quantity
+                product.stock -= quantity
                 product.save()
 
                 order_items.append(

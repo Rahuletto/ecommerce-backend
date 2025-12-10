@@ -10,7 +10,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "price",
-            "stock_quantity",
+            "stock",
             "is_active",
             "created_at",
             "updated_at",

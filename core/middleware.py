@@ -16,6 +16,7 @@ class TenantMiddleware:
         elif hasattr(request, "META"):
             host = request.META.get("HTTP_HOST", "")
             subdomain = host.split(".")[0] if "." in host else None
+
             if subdomain:
                 try:
                     request.tenant = Tenant.objects.get(

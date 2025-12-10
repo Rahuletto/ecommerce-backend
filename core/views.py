@@ -1,11 +1,23 @@
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, serializers
 from rest_framework_simplejwt.views import TokenObtainPairView
+from drf_yasg.utils import swagger_auto_schema
 
 from tenants.models import Tenant
 from .serializers import UserRegistrationSerializer, UserTokenObtainPairSerializer
+
+
+class RegisterRequestSerializer(serializers.Serializer):
+    tenant_subdomain = serializers.CharField(help_text="Subdomain of the store")
+    username = serializers.CharField()
+    email = serializers.EmailField()
+    password = serializers.CharField(min_length=8)
+    password_confirm = serializers.CharField()
+    first_name = serializers.CharField(required=False)
+    last_name = serializers.CharField(required=False)
+    phone = serializers.CharField(required=False)
 
 
 @api_view(["GET"])
@@ -14,6 +26,7 @@ def hello(request):
     return Response({"message": "Hello, World!"})
 
 
+@swagger_auto_schema(method="post", request_body=RegisterRequestSerializer)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def register(request):

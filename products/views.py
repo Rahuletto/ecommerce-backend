@@ -1,16 +1,47 @@
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework import serializers as drf_serializers
 from django.db import transaction
+from django_filters import rest_framework as filters
+from drf_yasg.utils import swagger_auto_schema
 
 from .models import Product, Order, OrderItem
 from .serializers import ProductSerializer, OrderSerializer, OrderCreateSerializer
 from core.permissions import IsOwnerOrStaffOrRO, IsSameTenant, CanManageOrder
 
 
+class ProductFilter(filters.FilterSet):
+    min_price = filters.NumberFilter(field_name="price", lookup_expr="gte")
+    max_price = filters.NumberFilter(field_name="price", lookup_expr="lte")
+    in_stock = filters.BooleanFilter(method="filter_in_stock")
+
+    class Meta:
+        model = Product
+        fields = ["is_active", "min_price", "max_price", "in_stock"]
+
+    def filter_in_stock(self, queryset, name, value):
+        if value:
+            return queryset.filter(stock__gt=0)
+        return queryset.filter(stock=0)
+
+
+class OrderFilter(filters.FilterSet):
+    created_after = filters.DateTimeFilter(field_name="created_at", lookup_expr="gte")
+    created_before = filters.DateTimeFilter(field_name="created_at", lookup_expr="lte")
+
+    class Meta:
+        model = Order
+        fields = ["status", "created_after", "created_before"]
+
+
 class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [IsSameTenant, IsOwnerOrStaffOrRO]
+    filterset_class = ProductFilter
+    search_fields = ["name", "description"]
+    ordering_fields = ["name", "price", "stock", "created_at"]
+    ordering = ["-created_at"]
 
     def get_queryset(self):
         user = self.request.user
@@ -25,9 +56,28 @@ class ProductViewSet(viewsets.ModelViewSet):
         serializer.save(tenant=self.request.user.tenant)
 
 
+class OrderStatusUpdateSerializer(drf_serializers.Serializer):
+    status = drf_serializers.ChoiceField(
+        choices=Order.STATUS_CHOICES, help_text="New status for the order"
+    )
+
+
 class OrderViewSet(viewsets.ModelViewSet):
     serializer_class = OrderSerializer
     permission_classes = [IsSameTenant, CanManageOrder]
+    filterset_class = OrderFilter
+    search_fields = ["customer__username", "shipping_address"]
+    ordering_fields = ["created_at", "total_amount", "status"]
+    ordering = ["-created_at"]
+
+    STATUS_TRANSITIONS = {
+        "pending": ["confirmed", "cancelled"],
+        "confirmed": ["processing", "cancelled"],
+        "processing": ["shipped", "cancelled"],
+        "shipped": ["delivered"],
+        "delivered": [],
+        "cancelled": [],
+    }
 
     def get_queryset(self):
         user = self.request.user
@@ -40,6 +90,51 @@ class OrderViewSet(viewsets.ModelViewSet):
 
         return queryset.select_related("customer").prefetch_related("items")
 
+    @swagger_auto_schema(
+        method="post",
+        request_body=OrderStatusUpdateSerializer,
+        responses={200: OrderSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="update-status")
+    def update_status(self, request, pk=None):
+        order = self.get_object()
+        user = request.user
+
+        if user.role == "customer":
+            return Response(
+                {"error": "Customers cannot update order status"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = OrderStatusUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        new_status = serializer.validated_data["status"]
+
+        allowed_transitions = self.STATUS_TRANSITIONS.get(order.status, [])
+        if new_status not in allowed_transitions:
+            return Response(
+                {
+                    "error": f"Cannot transition from '{order.status}' to '{new_status}'",
+                    "allowed_transitions": allowed_transitions,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        order.status = new_status
+        order.save()
+
+        return Response(
+            {
+                "message": f"Order status updated to '{new_status}'",
+                "order": OrderSerializer(order).data,
+            }
+        )
+
+    @swagger_auto_schema(
+        method="post",
+        request_body=OrderCreateSerializer,
+        responses={201: OrderSerializer},
+    )
     @action(detail=False, methods=["post"])
     def place_order(self, request):
         serializer = OrderCreateSerializer(data=request.data)
@@ -61,7 +156,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             for item_data in items_data:
                 try:
-                    product = Product.objects.get(
+                    product = Product.objects.select_for_update().get(
                         id=item_data["product_id"],
                         tenant_id=user.tenant_id,
                         is_active=True,

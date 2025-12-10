@@ -28,3 +28,22 @@ class IsSameTenant(permissions.BasePermission):
         if hasattr(obj, "tenant") or hasattr(obj, "tenant_id"):
             return obj.tenant_id == request.user.tenant_id
         return True
+
+
+class CanManageOrder(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+
+        if user.role == "owner":
+            return obj.tenant_id == user.tenant_id
+
+        if user.role == "staff":
+            return obj.tenant_id == user.tenant_id and obj.assigned_staff_id == user.id
+
+        if user.role == "customer":
+            return (
+                obj.customer_id == user.id
+                and request.method in permissions.SAFE_METHODS
+            )
+
+        return False

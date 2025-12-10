@@ -13,6 +13,13 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    assigned_staff = models.ManyToManyField(
+        User,
+        related_name="assigned_products",
+        blank=True,
+        limit_choices_to={"role": "staff"},
+    )
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -41,6 +48,15 @@ class Order(models.Model):
     shipping_address = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    assigned_staff = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_orders",
+        limit_choices_to={"role": "staff"},
+    )
 
     class Meta:
         ordering = ["-created_at"]

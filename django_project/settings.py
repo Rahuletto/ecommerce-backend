@@ -75,6 +75,19 @@ SIMPLE_JWT = {
     "TOKEN_OBTAIN_SERIALIZER": "core.serializers.UserTokenObtainPairSerializer",
 }
 
+SWAGGER_SETTINGS = {
+    "DEFAULT_AUTO_SCHEMA_CLASS": "core.swagger.CustomAutoSchema",
+    "SECURITY_DEFINITIONS": {
+        "Bearer": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header",
+        }
+    },
+    "TAGS_SORTER": "alpha",
+    "OPERATIONS_SORTER": "alpha",
+}
+
 ROOT_URLCONF = "django_project.urls"
 
 TEMPLATES = [

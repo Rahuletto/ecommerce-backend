@@ -5,12 +5,12 @@ from django.db import transaction
 
 from .models import Product, Order, OrderItem
 from .serializers import ProductSerializer, OrderSerializer, OrderCreateSerializer
-from core.permissions import IsOwnerOrStaffOrReadOnly, IsSameTenant, CanManageOrder
+from core.permissions import IsOwnerOrStaffOrRO, IsSameTenant, CanManageOrder
 
 
 class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
-    permission_classes = [IsSameTenant, IsOwnerOrStaffOrReadOnly]
+    permission_classes = [IsSameTenant, IsOwnerOrStaffOrRO]
 
     def get_queryset(self):
         user = self.request.user

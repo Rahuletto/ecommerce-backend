@@ -62,6 +62,12 @@ class OrderStatusUpdateSerializer(drf_serializers.Serializer):
     )
 
 
+class AssignStaffSerializer(drf_serializers.Serializer):
+    staff_id = drf_serializers.IntegerField(
+        help_text="ID of the staff member to assign"
+    )
+
+
 class OrderViewSet(viewsets.ModelViewSet):
     serializer_class = OrderSerializer
     permission_classes = [IsSameTenant, CanManageOrder]
@@ -132,6 +138,48 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     @swagger_auto_schema(
         method="post",
+        request_body=AssignStaffSerializer,
+        responses={200: OrderSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="assign-staff")
+    def assign_staff(self, request, pk=None):
+        order = self.get_object()
+        user = request.user
+
+        if user.role != "owner":
+            return Response(
+                {"error": "Only owners can assign staff to orders"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = AssignStaffSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        staff_id = serializer.validated_data["staff_id"]
+
+        from tenants.models import User
+
+        try:
+            staff = User.objects.get(
+                id=staff_id, tenant_id=user.tenant_id, role="staff"
+            )
+        except User.DoesNotExist:
+            return Response(
+                {"error": "Staff member not found in your tenant"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        order.assigned_staff = staff
+        order.save()
+
+        return Response(
+            {
+                "message": f"Order assigned to {staff.username}",
+                "order": OrderSerializer(order).data,
+            }
+        )
+
+    @swagger_auto_schema(
+        method="post",
         request_body=OrderCreateSerializer,
         responses={201: OrderSerializer},
     )
@@ -186,11 +234,34 @@ class OrderViewSet(viewsets.ModelViewSet):
                 )
                 total_amount += product.price * quantity
 
+            from tenants.models import User
+            from django.db.models import Count, Q
+
+            staff_with_counts = (
+                User.objects.filter(tenant_id=user.tenant_id, role="staff")
+                .annotate(
+                    pending_orders=Count(
+                        "assigned_orders",
+                        filter=Q(
+                            assigned_orders__status__in=[
+                                "pending",
+                                "confirmed",
+                                "processing",
+                            ]
+                        ),
+                    )
+                )
+                .order_by("pending_orders")
+            )
+
+            assigned_staff = staff_with_counts.first()
+
             order = Order.objects.create(
                 tenant=user.tenant,
                 customer=user,
                 total_amount=total_amount,
                 shipping_address=shipping_address,
+                assigned_staff=assigned_staff,
             )
 
             for item in order_items:

@@ -79,4 +79,6 @@ class OrderItem(models.Model):
 
     @property
     def total_price(self):
+        if self.quantity is None or self.unit_price is None:
+            return 0
         return self.quantity * self.unit_price

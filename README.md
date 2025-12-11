@@ -14,6 +14,14 @@ This is a multi-tenant e-commerce backend built with Django, Django REST Framewo
 - Python 3.12+
 - uv (used in this proj) [Recommended]
 
+#### If Docker
+
+```bash
+docker compose up --build
+```
+
+Access at <http://localhost:8000>
+
 ### Installation
 
 1. Clone the repository:

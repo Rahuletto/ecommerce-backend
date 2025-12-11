@@ -37,25 +37,39 @@ cd ecommerce-backend
 uv sync
 ```
 
-3. Run migrations:
+3. Set up environment variables:
+
+```bash
+cp .env.example .env
+```
+
+Then add yo secret key into `.env`
+ Generate one using `get_random_secret_key` from `django.core.management.utils`
+
+```python
+from django.core.management.utils import get_random_secret_key
+print(get_random_secret_key())
+```
+
+4. Run migrations:
 
 ```bash
 uv run manage.py migrate
 ```
 
-4. Create a superuser:
+5. Create a superuser:
 
 ```bash
 uv run manage.py createsuperuser
 ```
 
-5. Start the development server:
+6. Start the development server:
 
 ```bash
 uv run manage.py runserver
 ```
 
-6. Access the application:
+7. Access the application:
    - API Documentation: <http://127.0.0.1:8000/docs/>
    - Admin Panel: <http://127.0.0.1:8000/admin/>
    - UI Interface: <http://127.0.0.1:8000/test/>

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+{% if user_data.role == 'owner' or user_data.role == 'staff' %}
+<div class="card">
+    <h2>Add New Product</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+
+        <label>Name:</label>
+        <input type="text" name="name" required>
+
+        <label>Description:</label>
+        <textarea name="description" rows="3" required></textarea>
+
+        <label>Price:</label>
+        <input type="number" name="price" step="0.01" min="0" required>
+
+        <label>Stock:</label>
+        <input type="number" name="stock" min="0" required>
+
+        <button type="submit" class="success">Create Product</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Products</h2>
+
+    <!-- Filters -->
+    <form method="get" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="text" name="search" placeholder="Search..." value="{{ request.GET.search }}" style="width: auto;">
+        <input type="number" name="min_price" placeholder="Min Price" value="{{ request.GET.min_price }}"
+            style="width: 100px;">
+        <input type="number" name="max_price" placeholder="Max Price" value="{{ request.GET.max_price }}"
+            style="width: 100px;">
+        <select name="in_stock" style="width: auto;">
+            <option value="">All</option>
+            <option value="true" {% if request.GET.in_stock == "true" %}selected{% endif %}>In Stock</option>
+            <option value="false" {% if request.GET.in_stock == "false" %}selected{% endif %}>Out of Stock</option>
+        </select>
+        <button type="submit">Filter</button>
+        <a href="{% url 'test_products' %}" style="padding: 10px;">Clear</a>
+    </form>
+
+    {% if products %}
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Active</th>
+            {% if user_data.role == 'owner' or user_data.role == 'staff' %}
+            <th>Actions</th>
+            {% endif %}
+        </tr>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product.name }}</td>
+            <td>${{ product.price }}</td>
+            <td>{{ product.stock }}</td>
+            <td>{% if product.is_active %}ACTIVE{% else %}INACTIVE{% endif %}</td>
+            {% if user_data.role == 'owner' or user_data.role == 'staff' %}
+            <td>
+                <form method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <button type="submit" class="danger"
+                        onclick="return confirm('Delete this product?')">Delete</button>
+                </form>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if pagination %}
+    <div style="margin-top: 15px;">
+        {% if pagination.previous %}
+        <a href="?page={{ pagination.previous }}">← Previous</a>
+        {% endif %}
+        Page {{ pagination.current }} of {{ pagination.total }}
+        {% if pagination.next %}
+        <a href="?page={{ pagination.next }}">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p>No products found.</p>
+    {% endif %}
+</div>
+{% endblock %}

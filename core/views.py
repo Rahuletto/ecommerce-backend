@@ -1,3 +1,4 @@
+from core.permissions import IsOwner
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -71,3 +72,106 @@ def register(request):
 
 class LoginView(TokenObtainPairView):
     serializer_class = UserTokenObtainPairSerializer
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsOwner])
+def initialize_demo(request):
+    from tenants.models import User
+    from products.models import Product
+
+    if Tenant.objects.exists():
+        return Response(
+            {
+                "message": "Already initialized",
+                "tenant": "demo",
+                "users": {
+                    "owner": {"username": "owner", "password": "owner123"},
+                    "staff": {"username": "staff", "password": "staff123"},
+                    "customer": {"username": "customer", "password": "customer123"},
+                },
+            }
+        )
+
+    tenant = Tenant.objects.create(
+        store_name="Demo Store",
+        subdomain="demo",
+        contact_email="demo@example.com",
+        contact_phone="1234567890",
+    )
+    owner = User.objects.create_user(
+        username="owner",
+        email="owner@demo.com",
+        password="owner123",
+        tenant=tenant,
+        role="owner",
+    )
+
+    staff = User.objects.create_user(
+        username="staff",
+        email="staff@demo.com",
+        password="staff123",
+        tenant=tenant,
+        role="staff",
+    )
+
+    customer = User.objects.create_user(
+        username="customer",
+        email="customer@demo.com",
+        password="customer123",
+        tenant=tenant,
+        role="customer",
+    )
+
+    products = [
+        {
+            "name": "Laptop",
+            "description": "High-performance laptop",
+            "price": 999.99,
+            "stock": 10,
+        },
+        {
+            "name": "Headphones",
+            "description": "Wireless noise-canceling headphones",
+            "price": 199.99,
+            "stock": 25,
+        },
+        {
+            "name": "Keyboard",
+            "description": "Mechanical gaming keyboard",
+            "price": 149.99,
+            "stock": 15,
+        },
+        {
+            "name": "Mouse",
+            "description": "Ergonomic wireless mouse",
+            "price": 49.99,
+            "stock": 30,
+        },
+        {
+            "name": "Monitor",
+            "description": "27-inch 4K display",
+            "price": 449.99,
+            "stock": 8,
+        },
+    ]
+
+    for p in products:
+        Product.objects.create(tenant=tenant, **p)
+
+    return Response(
+        {
+            "message": "Demo data initialized successfully",
+            "tenant": {
+                "name": tenant.store_name,
+                "subdomain": tenant.subdomain,
+            },
+            "users": {
+                "owner": {"username": "owner", "password": "owner123"},
+                "staff": {"username": "staff", "password": "staff123"},
+                "customer": {"username": "customer", "password": "customer123"},
+            },
+            "products_created": len(products),
+        },
+        status=status.HTTP_201_CREATED,
+    )

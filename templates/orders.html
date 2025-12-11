@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+{% if user_data.role == 'customer' %}
+<div class="card" id="place-order">
+    <h2>Place New Order</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="place_order">
+
+        <label>Shipping Address:</label>
+        <textarea name="shipping_address" rows="2" required></textarea>
+
+        <label>Items (one per line: product_id,quantity):</label>
+        <textarea name="items" rows="4" placeholder="1,2&#10;3,1" required></textarea>
+        <small>Format: product_id,quantity (e.g., "1,2" means 2 units of product #1)</small>
+
+        <button type="submit" class="success" style="margin-top: 10px;">Place Order</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Orders</h2>
+
+    <form method="get" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <select name="status" style="width: auto;">
+            <option value="">All Status</option>
+            <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+            <option value="confirmed" {% if request.GET.status == "confirmed" %}selected{% endif %}>Confirmed</option>
+            <option value="processing" {% if request.GET.status == "processing" %}selected{% endif %}>Processing</option>
+            <option value="shipped" {% if request.GET.status == "shipped" %}selected{% endif %}>Shipped</option>
+            <option value="delivered" {% if request.GET.status == "delivered" %}selected{% endif %}>Delivered</option>
+            <option value="cancelled" {% if request.GET.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+        </select>
+        <button type="submit">Filter</button>
+        <a href="{% url 'test_orders' %}" style="padding: 10px;">Clear</a>
+    </form>
+
+    {% if orders %}
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Items</th>
+            <th>Date</th>
+            {% if user_data.role == 'owner' or user_data.role == 'staff' %}
+            <th>Update Status</th>
+            {% endif %}
+        </tr>
+        {% for order in orders %}
+        <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td class="status-{{ order.status }}"><strong>{{ order.status_display }}</strong></td>
+            <td>${{ order.total_amount }}</td>
+            <td>
+                {% for item in order.items %}
+                {{ item.product_name }} x{{ item.quantity }}<br>
+                {% endfor %}
+            </td>
+            <td>{{ order.created_at }}</td>
+            {% if user_data.role == 'owner' or user_data.role == 'staff' %}
+            <td>
+                {% if order.status != 'delivered' and order.status != 'cancelled' %}
+                <form method="post" style="display: flex; gap: 5px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_status">
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    <select name="new_status" style="width: auto;">
+                        {% if order.status == 'pending' %}
+                        <option value="confirmed">Confirm</option>
+                        <option value="cancelled">Cancel</option>
+                        {% elif order.status == 'confirmed' %}
+                        <option value="processing">Process</option>
+                        <option value="cancelled">Cancel</option>
+                        {% elif order.status == 'processing' %}
+                        <option value="shipped">Ship</option>
+                        <option value="cancelled">Cancel</option>
+                        {% elif order.status == 'shipped' %}
+                        <option value="delivered">Delivered</option>
+                        {% endif %}
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+                {% else %}
+                <em>Final</em>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if pagination %}
+    <div style="margin-top: 15px;">
+        {% if pagination.previous %}
+        <a href="?page={{ pagination.previous }}">← Previous</a>
+        {% endif %}
+        Page {{ pagination.current }} of {{ pagination.total }}
+        {% if pagination.next %}
+        <a href="?page={{ pagination.next }}">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p>No orders found.</p>
+    {% endif %}
+</div>
+{% endblock %}

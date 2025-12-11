@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2>Register</h2>
+    <form method="post">
+        {% csrf_token %}
+        <label>Select Store:</label>
+        {% if tenants %}
+        <select name="tenant_subdomain" required>
+            <option value="">Select a store</option>
+            {% for tenant in tenants %}
+            <option value="{{ tenant }}">{{ tenant }}</option>
+            {% endfor %}
+        </select>
+        {% else %}
+        <input type="text" name="tenant_subdomain" placeholder="No stores available. Visit /initial/ first" disabled>
+        <small style="color: #666;">No stores available. <a href="/initial/">Initialize demo data</a> first.</small>
+        {% endif %}
+
+        <label>Username:</label>
+        <input type="text" name="username" required>
+
+        <label>Email:</label>
+        <input type="email" name="email" required>
+
+        <label>Password:</label>
+        <input type="password" name="password" minlength="8" required>
+
+        <label>Confirm Password:</label>
+        <input type="password" name="password_confirm" required>
+
+        <label>First Name (optional):</label>
+        <input type="text" name="first_name">
+
+        <label>Last Name (optional):</label>
+        <input type="text" name="last_name">
+
+        <label>Phone (optional):</label>
+        <input type="text" name="phone">
+
+        <button type="submit">Register</button>
+    </form>
+    <p style="margin-top: 15px;">Already have an account? <a href="{% url 'test_login' %}">Login here</a></p>
+</div>
+{% endblock %}

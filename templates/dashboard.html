@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Welcome, {{ user_data.username }}!</h2>
+    <p><strong>Role:</strong> {{ user_data.role }}</p>
+    <p><strong>Tenant ID:</strong> {{ user_data.tenant_id }}</p>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>Quick Stats</h2>
+        <p><strong>Products:</strong> {{ stats.products_count }}</p>
+        <p><strong>Orders:</strong> {{ stats.orders_count }}</p>
+    </div>
+
+    <div class="card">
+        <h2>Quick Actions</h2>
+        {% if user_data.role == 'owner' or user_data.role == 'staff' %}
+        <p><a href="{% url 'test_products' %}">Manage Products →</a></p>
+        {% endif %}
+        <p><a href="{% url 'test_orders' %}">View Orders →</a></p>
+        {% if user_data.role == 'customer' %}
+        <p><a href="{% url 'test_orders' %}#place-order">Place Order →</a></p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Orders</h2>
+    {% if recent_orders %}
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Date</th>
+        </tr>
+        {% for order in recent_orders %}
+        <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td class="status-{{ order.status }}">{{ order.status_display }}</td>
+            <td>${{ order.total_amount }}</td>
+            <td>{{ order.created_at }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No orders yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -39,7 +39,7 @@ inflection==0.5.1
     # via drf-yasg
 packaging==25.0
     # via drf-yasg
-pyjwt==2.10.1
+pyjwt==2.15.0
     # via djangorestframework-simplejwt
 python-dotenv==1.2.4
     # via django-gig (pyproject.toml)

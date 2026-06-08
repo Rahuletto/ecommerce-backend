@@ -1,12 +1,13 @@
-from core.permissions import IsOwner
+from drf_yasg.utils import swagger_auto_schema
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework import status, serializers
 from rest_framework_simplejwt.views import TokenObtainPairView
-from drf_yasg.utils import swagger_auto_schema
 
+from core.permissions import IsOwner
 from tenants.models import Tenant
+
 from .serializers import UserRegistrationSerializer, UserTokenObtainPairSerializer
 
 
@@ -77,8 +78,8 @@ class LoginView(TokenObtainPairView):
 @api_view(["GET", "POST"])
 @permission_classes([IsOwner])
 def initialize_demo(request):
-    from tenants.models import User
     from products.models import Product
+    from tenants.models import User
 
     if Tenant.objects.exists():
         return Response(
@@ -99,7 +100,7 @@ def initialize_demo(request):
         contact_email="demo@example.com",
         contact_phone="1234567890",
     )
-    owner = User.objects.create_user(
+    User.objects.create_user(
         username="owner",
         email="owner@demo.com",
         password="owner123",
@@ -107,7 +108,7 @@ def initialize_demo(request):
         role="owner",
     )
 
-    staff = User.objects.create_user(
+    User.objects.create_user(
         username="staff",
         email="staff@demo.com",
         password="staff123",
@@ -115,7 +116,7 @@ def initialize_demo(request):
         role="staff",
     )
 
-    customer = User.objects.create_user(
+    User.objects.create_user(
         username="customer",
         email="customer@demo.com",
         password="customer123",

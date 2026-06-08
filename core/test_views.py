@@ -1,6 +1,6 @@
 import requests
-from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.shortcuts import redirect, render
 
 API_BASE = "http://127.0.0.1:8000"
 

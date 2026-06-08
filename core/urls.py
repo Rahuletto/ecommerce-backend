@@ -1,10 +1,10 @@
 from django.urls import path
-from rest_framework_simplejwt.views import TokenRefreshView
-from rest_framework.permissions import AllowAny
-from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
-from . import views
-from . import test_views
+from drf_yasg.views import get_schema_view
+from rest_framework.permissions import AllowAny
+from rest_framework_simplejwt.views import TokenRefreshView
+
+from . import test_views, views
 
 schema_view = get_schema_view(
     openapi.Info(

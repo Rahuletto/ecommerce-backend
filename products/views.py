@@ -1,14 +1,15 @@
-from rest_framework import viewsets, status
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework import serializers as drf_serializers
 from django.db import transaction
 from django_filters import rest_framework as filters
 from drf_yasg.utils import swagger_auto_schema
+from rest_framework import serializers as drf_serializers
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
-from .models import Product, Order, OrderItem
-from .serializers import ProductSerializer, OrderSerializer, OrderCreateSerializer
-from core.permissions import IsOwnerOrStaffOrRO, IsSameTenant, CanManageOrder
+from core.permissions import CanManageOrder, IsOwnerOrStaffOrRO, IsSameTenant
+
+from .models import Order, OrderItem, Product
+from .serializers import OrderCreateSerializer, OrderSerializer, ProductSerializer
 
 
 class ProductFilter(filters.FilterSet):
@@ -234,8 +235,9 @@ class OrderViewSet(viewsets.ModelViewSet):
                 )
                 total_amount += product.price * quantity
 
-            from tenants.models import User
             from django.db.models import Count, Q
+
+            from tenants.models import User
 
             staff_with_counts = (
                 User.objects.filter(tenant_id=user.tenant_id, role="staff")

@@ -25,7 +25,34 @@ dependencies = [
 [dependency-groups]
 dev = [
     "django-debug-toolbar>=6.1.0",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
 ]
 prod = [
     "gunicorn>=23.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ty.src]
+include = [
+    "core",
+    "django_project",
+    "products",
+    "tenants",
+    "manage.py",
+]
+
+[tool.ty.environment]
+root = [
+    ".",
+    "core",
+    "django_project",
+    "products",
+    "tenants",
 ]

@@ -182,3 +182,17 @@ A simple HTML interface is available at `/test/` for manual testing:
 ## API Documentation
 
 Interactive Swagger documentation is available at `/docs/`
+
+## Linting and type checking
+
+`ruff` and `ty` are dev-only tools managed by `uv`; `uv sync` installs them from the
+`dev` dependency group. Configuration lives in `pyproject.toml`.
+
+```bash
+make lint        # ruff check .
+make format      # ruff format .
+make typecheck   # ty check
+```
+
+The equivalent commands can be run directly with `uv run ruff check .`,
+`uv run ruff format .` and `uv run ty check`.

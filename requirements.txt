@@ -8,7 +8,7 @@ certifi==2025.11.12
     # via requests
 charset-normalizer==3.4.4
     # via requests
-django==6.0
+django==6.0.8
     # via
     #   django-gig (pyproject.toml)
     #   django-cors-headers

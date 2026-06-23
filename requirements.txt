@@ -49,7 +49,7 @@ pyyaml==6.0.3
     # via drf-yasg
 requests==2.33.0
     # via django-gig (pyproject.toml)
-setuptools==80.9.0
+setuptools==84.1.0
     # via django-gig (pyproject.toml)
 sqlparse==0.6.0
     # via

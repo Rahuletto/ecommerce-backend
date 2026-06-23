@@ -255,7 +255,7 @@ requires-dist = [
     { name = "pyjwt", specifier = ">=2.15.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "requests", specifier = ">=2.33.0" },
-    { name = "setuptools", specifier = ">=80.9.0" },
+    { name = "setuptools", specifier = ">=84.1.0" },
     { name = "sqlparse", specifier = ">=0.6.0" },
 ]
 

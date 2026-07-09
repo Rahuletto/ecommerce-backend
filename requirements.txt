@@ -45,7 +45,7 @@ requests==2.32.5
     # via django-gig (pyproject.toml)
 setuptools==80.9.0
     # via django-gig (pyproject.toml)
-sqlparse==0.5.4
+sqlparse==0.6.0
     # via django
 uritemplate==4.2.0
     # via drf-yasg

@@ -20,7 +20,7 @@ django-cors-headers==4.9.0
     # via django-gig (pyproject.toml)
 django-filter==25.2
     # via django-gig (pyproject.toml)
-djangorestframework==3.16.1
+djangorestframework==3.18.2
     # via
     #   django-gig (pyproject.toml)
     #   djangorestframework-simplejwt

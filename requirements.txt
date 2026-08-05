@@ -57,7 +57,5 @@ sqlparse==0.6.0
     #   django
 uritemplate==4.2.0
     # via drf-yasg
-urllib3==2.8.0
-    # via
-    #   django-gig (pyproject.toml)
-    #   requests
+urllib3==2.6.1
+    # via requests

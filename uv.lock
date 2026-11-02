@@ -231,6 +231,7 @@ dependencies = [
     { name = "requests" },
     { name = "setuptools" },
     { name = "sqlparse" },
+    { name = "urllib3" },
 ]
 
 [package.dev-dependencies]
@@ -257,6 +258,7 @@ requires-dist = [
     { name = "requests", specifier = ">=2.33.0" },
     { name = "setuptools", specifier = ">=84.1.0" },
     { name = "sqlparse", specifier = ">=0.6.0" },
+    { name = "urllib3", specifier = ">=2.8.0" },
 ]
 
 [package.metadata.requires-dev]
